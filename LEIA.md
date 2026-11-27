@@ -48,7 +48,7 @@ Plataforma de streaming de novelas (Projeto avaliativo de Interação Humano Com
    # Depois:
    fnm use 22
    ```
-4. Instale as dependências (Express e better-sqlite3):
+4. Instale as dependências, utilizar Express e better-sqlite3:
    ```bash
    npm install
    ```
