@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="app.js"></script>
+  <title>Folhetim - Entrar</title>
+</head>
+<body>
+  <main class="tela">
+    <header id="cabecalho" data-modo="assinatura" data-titulo="ENTRAR"></header>
+
+    <div class="linha-titulo">
+      <script>document.write(seta('index.html'));</script>
+      <h1>Bem-vindo de volta</h1>
+    </div>
+    <p class="pergunta">Entre para continuar assistindo suas novelas.</p>
+
+    <p class="conectado" id="conectado" hidden></p>
+
+    <form class="form-cadastro" id="form">
+      <input class="campo" id="email" type="email" placeholder="E-mail" autocomplete="username" required>
+      <input class="campo" id="senha" type="password" placeholder="Senha" autocomplete="current-password" required>
+      <button class="btn-ouro" id="enviar" type="submit">Entrar</button>
+      <p class="erro" id="erro" role="alert"></p>
+    </form>
+
+    <p class="aviso-cancelar">Ainda não tem conta? <a id="link-cadastro" href="cadastro.html"><u>Cadastre-se</u></a></p>
+  </main>
+
+  <script>
+    const destino = destinoSeguro('assinatura.html');
+    document.getElementById('link-cadastro').href = 'cadastro.html?proximo=' + destino;
+
+    const aviso = document.getElementById('conectado');
+
+    function mostrarConectado() {
+      const nome = lerLocal('usuarioNome');
+      if (!lerLocal('usuarioId') || !nome) {
+        aviso.hidden = true;
+        return;
+      }
+      aviso.innerHTML = `Conectado como <b>${esc(nome)}</b> · <a href="perfil.html"><u>Ver perfil</u></a> · <a href="#" id="sair"><u>Sair</u></a>`;
+      aviso.hidden = false;
+      document.getElementById('sair').onclick = (e) => {
+        e.preventDefault();
+        limparSessao();
+        mostrarConectado();
+      };
+    }
+    mostrarConectado();
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const botao = document.getElementById('enviar');
+      const erro = document.getElementById('erro');
+      erro.textContent = '';
+      botao.disabled = true;
+      try {
+        const { ok, dados } = await postar('/api/usuarios/login', {
+          email: document.getElementById('email').value,
+          senha: document.getElementById('senha').value
+        });
+        if (!ok) {
+          erro.textContent = dados.erro || 'Não foi possível entrar';
+          botao.disabled = false;
+          return;
+        }
+        guardarSessao(dados.id, dados.nome);
+        location.href = destino;
+      } catch {
+        erro.textContent = 'Não foi possível falar com o servidor';
+        botao.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

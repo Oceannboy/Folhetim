@@ -1,0 +1,19 @@
+{
+  "name": "folhetim",
+  "version": "1.0.0",
+  "description": "Plataforma de streaming de novelas",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node servidor.js"
+  },
+  "keywords": [],
+  "author": "Mateus Vinicius F. Cambiaghi e Mariana Ferreira de Sousa Almeida",
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

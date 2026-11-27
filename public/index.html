@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="app.js"></script>
+  <title>Folhetim - Início</title>
+</head>
+<body>
+  <main class="tela">
+    <header id="cabecalho" data-modo="busca"></header>
+
+    <h2 class="secao">Escolha seu clima</h2>
+    <nav class="chips">
+      <a class="chip" href="catalogo.html?categoria=Romance">Romance</a>
+      <a class="chip" href="catalogo.html?categoria=Drama">Drama</a>
+      <a class="chip" href="catalogo.html?categoria=Suspense">Suspense</a>
+      <a class="chip" href="catalogo.html?categoria=%C3%89poca">Época</a>
+    </nav>
+
+    <h2 class="secao">Em Destaque</h2>
+    <div id="destaque"></div>
+
+    <h2 class="secao">Em alta agora</h2>
+    <section class="carrossel" id="carrossel" aria-roledescription="carrossel" aria-label="Em alta agora">
+      <button class="car-seta esq" id="car-ant" type="button" aria-label="Novelas anteriores" disabled>‹</button>
+      <div class="trilho" id="alta" tabindex="0"></div>
+      <button class="car-seta dir" id="car-prox" type="button" aria-label="Próximas novelas">›</button>
+    </section>
+    <div class="car-pontos" id="car-pontos" aria-hidden="true"></div>
+
+    <footer class="barra">
+      <button class="balao" id="balao" type="button" tabindex="-1" aria-hidden="true">Que tal uma sugestão?</button>
+      <div class="menu-sug" id="menu-sug">
+        <div class="menu" id="menu" role="menu" aria-label="Opções">
+          <p class="menu-titulo">Que tal uma sugestão?</p>
+          <a class="menu-item" role="menuitem" href="catalogo.html">Acessar Catálogo</a>
+          <a class="menu-item" role="menuitem" href="assinatura.html">Gerenciar Assinatura</a>
+          <button class="menu-item" role="menuitem" id="sugerir" type="button">Sugerir uma novela</button>
+        </div>
+        <button class="sug-botao" id="sugestao" type="button" aria-haspopup="menu" aria-expanded="false"
+                aria-controls="menu" aria-label="Que tal uma sugestão? Abrir opções"><i class="play pequeno"></i></button>
+      </div>
+    </footer>
+  </main>
+  <div class="menu-fundo" id="menu-fundo"></div>
+
+  <script>
+    async function carregar() {
+      const [destaque, novelas] = await Promise.all([
+        fetch('/api/novelas/destaque').then((r) => r.json()),
+        fetch('/api/novelas').then((r) => r.json())
+      ]);
+
+      if (destaque) {
+        document.getElementById('destaque').innerHTML = `
+          <a class="destaque" href="detalhes.html?id=${destaque.id}">
+            ${imagem('destaque', destaque.titulo)}
+            <span class="btn-ver">Ver Novela</span>
+          </a>`;
+      }
+
+      // o destaque já tem banner próprio, então fica fora do carrossel
+      const outras = novelas.filter((n) => !destaque || n.id !== destaque.id);
+      document.getElementById('alta').innerHTML = outras.map((n) => `
+        <a class="poster" href="detalhes.html?id=${n.id}" aria-label="${esc(n.titulo)}">${imagem('capa', n.titulo)}</a>`).join('');
+      montarCarrossel(outras.length);
+
+      document.getElementById('sugerir').onclick = () => {
+        const sorteada = novelas[Math.floor(Math.random() * novelas.length)];
+        if (sorteada) location.href = 'detalhes.html?id=' + sorteada.id;
+      };
+    }
+
+    const POR_PAGINA = 3;
+
+    function montarCarrossel(total) {
+      const trilho = document.getElementById('alta');
+      const ant = document.getElementById('car-ant');
+      const prox = document.getElementById('car-prox');
+      const pontos = document.getElementById('car-pontos');
+      const paginas = Math.ceil(total / POR_PAGINA);
+
+      if (paginas <= 1) {
+        ant.hidden = prox.hidden = true;
+        return;
+      }
+      pontos.innerHTML = '<span></span>'.repeat(paginas);
+
+      const passo = () => trilho.clientWidth + parseFloat(getComputedStyle(trilho).columnGap || 12);
+
+      function atualizar() {
+        const fim = trilho.scrollWidth - trilho.clientWidth;
+        ant.disabled = trilho.scrollLeft <= 2;
+        prox.disabled = trilho.scrollLeft >= fim - 2;
+        const pagina = fim > 0 ? Math.round((trilho.scrollLeft / fim) * (paginas - 1)) : 0;
+        [...pontos.children].forEach((p, i) => p.classList.toggle('ativo', i === pagina));
+      }
+
+      ant.onclick = () => trilho.scrollBy({ left: -passo(), behavior: 'smooth' });
+      prox.onclick = () => trilho.scrollBy({ left: passo(), behavior: 'smooth' });
+      trilho.addEventListener('scroll', atualizar, { passive: true });
+      trilho.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); prox.click(); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); ant.click(); }
+      });
+      atualizar();
+    }
+
+    const menuSug = document.getElementById('menu-sug');
+    const botaoSug = document.getElementById('sugestao');
+    const balao = document.getElementById('balao');
+    const fundo = document.getElementById('menu-fundo');
+
+    function mostrarMenu(mostrar) {
+      menuSug.classList.toggle('aberto', mostrar);
+      fundo.classList.toggle('aberto', mostrar);
+      balao.classList.toggle('oculto', mostrar);
+      botaoSug.setAttribute('aria-expanded', String(mostrar));
+      botaoSug.setAttribute('aria-label', mostrar ? 'Fechar opções' : 'Que tal uma sugestão? Abrir opções');
+    }
+
+    botaoSug.onclick = () => mostrarMenu(!menuSug.classList.contains('aberto'));
+    balao.onclick = () => mostrarMenu(true);
+    fundo.onclick = () => mostrarMenu(false);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menuSug.classList.contains('aberto')) {
+        mostrarMenu(false);
+        botaoSug.focus();
+      }
+    });
+
+    carregar();
+  </script>
+</body>
+</html>

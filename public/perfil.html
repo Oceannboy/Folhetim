@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="app.js"></script>
+  <title>Folhetim - Meu perfil</title>
+</head>
+<body>
+  <main class="tela">
+    <header id="cabecalho" data-modo="assinatura" data-titulo="PERFIL"></header>
+
+    <div class="linha-titulo">
+      <script>document.write(seta('index.html'));</script>
+      <h1>Meu perfil</h1>
+    </div>
+
+    <section class="perfil-topo" id="topo" hidden>
+      <div class="avatar" id="avatar" aria-hidden="true"></div>
+      <h2 class="perfil-nome" id="nome"></h2>
+      <p class="perfil-usuario" id="usuario"></p>
+    </section>
+
+    <section class="painel" id="dados" hidden>
+      <h3 class="painel-titulo">Dados da conta</h3>
+      <dl class="linhas">
+        <div><dt>Nome</dt><dd id="d-nome"></dd></div>
+        <div><dt>Nome de usuário</dt><dd id="d-usuario"></dd></div>
+        <div><dt>E-mail</dt><dd id="d-email"></dd></div>
+      </dl>
+    </section>
+
+    <section class="painel" id="assinatura" hidden>
+      <h3 class="painel-titulo">Minha assinatura</h3>
+      <div id="assinatura-corpo"></div>
+    </section>
+
+    <p class="erro" id="erro" role="alert"></p>
+
+    <div class="perfil-acoes" id="acoes" hidden>
+      <a class="btn-ouro" id="btn-assinatura" href="assinatura.html"></a>
+      <button class="btn-suave" id="sair" type="button">Sair da conta</button>
+    </div>
+  </main>
+
+  <script>
+    async function carregar() {
+      const id = lerLocal('usuarioId');
+      if (!id) {
+        location.replace('login.html?proximo=perfil.html');
+        return;
+      }
+
+      const res = await fetch('/api/usuarios/' + encodeURIComponent(id)).catch(() => null);
+      if (res && res.status === 404) {
+        // a conta guardada no navegador não existe mais no banco
+        limparSessao();
+        location.replace('login.html?proximo=perfil.html');
+        return;
+      }
+      if (!res || !res.ok) {
+        document.getElementById('erro').textContent = 'Não foi possível carregar o perfil. Tente de novo.';
+        return;
+      }
+
+      const u = await res.json();
+      // o banco não guarda nome de usuário, então usa o começo do e-mail
+      const usuario = '@' + u.email.split('@')[0];
+
+      document.getElementById('avatar').textContent = u.nome.trim().charAt(0).toUpperCase();
+      document.getElementById('nome').textContent = u.nome;
+      document.getElementById('usuario').textContent = usuario;
+      document.getElementById('d-nome').textContent = u.nome;
+      document.getElementById('d-usuario').textContent = usuario;
+      document.getElementById('d-email').textContent = u.email;
+
+      const a = u.assinatura;
+      const corpo = document.getElementById('assinatura-corpo');
+      if (a) {
+        corpo.innerHTML = `
+          <p class="plano-atual">${esc(a.plano)}</p>
+          <p class="plano-valor">R$ ${preco(a.preco)} por ${esc(a.periodo)}</p>
+          <dl class="linhas">
+            <div><dt>Pagamento</dt><dd>${esc(a.forma_pagamento)}</dd></div>
+            <div><dt>Telas</dt><dd>${esc(a.telas)}</dd></div>
+            <div><dt>Início</dt><dd>${dataBR(a.data_inicio)}</dd></div>
+            <div><dt>Renova em</dt><dd>${dataBR(a.data_renovacao)}</dd></div>
+          </dl>`;
+        document.getElementById('btn-assinatura').textContent = 'Gerenciar assinatura';
+      } else {
+        corpo.innerHTML = '<p class="plano-vazio">Você ainda não tem uma assinatura.</p>';
+        document.getElementById('btn-assinatura').textContent = 'Assinar agora';
+      }
+
+      for (const alvo of ['topo', 'dados', 'assinatura', 'acoes']) {
+        document.getElementById(alvo).hidden = false;
+      }
+    }
+
+    document.getElementById('sair').onclick = () => {
+      limparSessao();
+      location.href = 'index.html';
+    };
+    carregar();
+  </script>
+</body>
+</html>

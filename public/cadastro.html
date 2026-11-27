@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="app.js"></script>
+  <title>Folhetim - Cadastro</title>
+</head>
+<body>
+  <main class="tela">
+    <header id="cabecalho" data-modo="assinatura" data-titulo="CADASTRO"></header>
+
+    <div class="linha-titulo">
+      <script>document.write(seta('login.html'));</script>
+      <h1>Crie sua conta</h1>
+    </div>
+    <p class="pergunta">Leva menos de um minuto para começar a assistir.</p>
+
+    <form class="form-cadastro" id="form">
+      <input class="campo" id="nome" placeholder="Nome" autocomplete="name" required>
+      <input class="campo" id="email" type="email" placeholder="E-mail" autocomplete="email" required>
+      <input class="campo" id="senha" type="password" placeholder="Senha (mínimo 6 caracteres)"
+             autocomplete="new-password" minlength="6" required>
+      <button class="btn-ouro" id="enviar" type="submit">Cadastrar</button>
+      <p class="erro" id="erro"></p>
+    </form>
+
+    <p class="aviso-cancelar">Já tem conta? <a id="link-entrar" href="login.html"><u>Entrar</u></a></p>
+  </main>
+
+  <script>
+    const destino = destinoSeguro('assinatura.html');
+    document.getElementById('link-entrar').href = 'login.html?proximo=' + destino;
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const botao = document.getElementById('enviar');
+      const erro = document.getElementById('erro');
+      erro.textContent = '';
+      botao.disabled = true;
+      try {
+        const { ok, dados } = await postar('/api/usuarios/cadastro', {
+          nome: document.getElementById('nome').value,
+          email: document.getElementById('email').value,
+          senha: document.getElementById('senha').value
+        });
+        if (!ok) {
+          erro.textContent = dados.erro || 'Não foi possível cadastrar';
+          botao.disabled = false;
+          return;
+        }
+        guardarSessao(dados.id, dados.nome);
+        location.href = destino;
+      } catch {
+        erro.textContent = 'Não foi possível falar com o servidor';
+        botao.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
