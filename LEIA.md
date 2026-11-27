@@ -1,6 +1,6 @@
 # Folhetim
 
-Plataforma de streaming de novelas (Projeto avaliativo de Interação Humano Computador, etapa 2).
+Plataforma de streaming de novelas - Projeto de avaliação da matéria Interação Humano Computador, etapa 2.
 
 **Autores:** Mateus Vinicius F. Cambiaghi e Mariana Ferreira de Sousa Almeida
 **Docente:** Vinicius Miranda Aires
