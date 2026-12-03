@@ -10,7 +10,7 @@ Plataforma de streaming de novelas (Projeto avaliativo de Interação Humano Com
 ## Para rodar na máquina:
 
 1. Instale dependências obrigatórias: **fnm** | **Node.js ou mais novo** | **Git** | **Microsoft Visual Studio**:
-   ```PowerShell
+   ```bash
    # Instalar fnm:
    winget install Schniz.fnm
 
@@ -33,7 +33,7 @@ Plataforma de streaming de novelas (Projeto avaliativo de Interação Humano Com
    winget list "Visual Studio"
    ```
 2. Caso o fnm use informe que o shell não esta configurado, no PowerShell crie um arquivo.txt:
-   ```PowerShell
+   ```bash
    notepad $PROFILE
 
    #Adicione a linha ao arquivo e salve:
@@ -41,7 +41,7 @@ Plataforma de streaming de novelas (Projeto avaliativo de Interação Humano Com
    ```
 
 3. Baixe o projeto e entre na pasta:
-   ```PowerShell
+   ```bash
    git clone https://github.com/Oceannboy/Folhetim.git
    cd Folhetim
    
@@ -49,11 +49,11 @@ Plataforma de streaming de novelas (Projeto avaliativo de Interação Humano Com
    fnm use 22
    ```
 4. Instale as dependências (Express e better-sqlite3):
-   ```PowerShell
+   ```bash
    npm install
    ```
 5. Inicie o servidor:
-   ```PowerShell
+   ```bash
    npm start
    ```
 6. O terminal mostra `Folhetim rodando em http://localhost:3000`. Abra esse endereço no navegador.

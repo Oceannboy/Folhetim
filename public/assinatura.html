@@ -15,7 +15,6 @@
 
     <div class="passo">
       <script>
-        // o referrer vem vazio quando a página é aberta direto, e aí o new URL falha
         let veioDoPerfil = false;
         try { veioDoPerfil = new URL(document.referrer).pathname.endsWith('/perfil.html'); } catch {}
         document.write(seta(veioDoPerfil ? 'perfil.html' : 'detalhes.html'));

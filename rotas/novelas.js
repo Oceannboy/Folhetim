@@ -21,7 +21,6 @@ router.get('/', (req, res) => {
   res.json(db.prepare(sql).all(...params));
 });
 
-// precisa vir antes do /:id, senão "destaque" é tratado como id
 router.get('/destaque', (req, res) => {
   const novela = db.prepare('SELECT id, titulo FROM novelas WHERE destaque = 1 LIMIT 1').get();
   res.json(novela || null);

@@ -1,20 +1,7 @@
 const express = require('express');
-const crypto = require('crypto');
 const db = require('../banco/conexao');
+const { gerarHash, senhaConfere } = require('../senha');
 const router = express.Router();
-
-// o sal fica junto do hash para dar pra conferir no login
-function gerarHash(senha) {
-  const sal = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.scryptSync(senha, sal, 64).toString('hex');
-  return `${sal}:${hash}`;
-}
-
-function senhaConfere(senha, guardado) {
-  const [sal, hash] = guardado.split(':');
-  const novo = crypto.scryptSync(senha, sal, 64);
-  return crypto.timingSafeEqual(Buffer.from(hash, 'hex'), novo);
-}
 
 router.post('/cadastro', (req, res) => {
   const { nome, email, senha } = req.body || {};
@@ -26,7 +13,6 @@ router.post('/cadastro', (req, res) => {
     return res.status(400).json({ erro: 'Preencha nome, e-mail e uma senha de 6 ou mais caracteres' });
   }
 
-  // sem try/catch: o better-sqlite3 é síncrono, ninguém cadastra o mesmo e-mail entre o select e o insert
   if (db.prepare('SELECT id FROM usuarios WHERE email = ?').get(emailLimpo)) {
     return res.status(409).json({ erro: 'Este e-mail já está cadastrado' });
   }
@@ -41,7 +27,6 @@ router.post('/login', (req, res) => {
   const emailLimpo = String(email || '').trim().toLowerCase();
   const usuario = db.prepare('SELECT * FROM usuarios WHERE email = ?').get(emailLimpo);
 
-  // a senha do usuário de teste não tem ":", então ele nunca consegue logar
   if (!usuario || !usuario.senha.includes(':') || !senhaConfere(String(senha || ''), usuario.senha)) {
     return res.status(401).json({ erro: 'E-mail ou senha incorretos' });
   }

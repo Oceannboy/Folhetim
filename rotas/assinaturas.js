@@ -4,14 +4,12 @@ const router = express.Router();
 
 const FORMAS = ['Pix', 'Boleto', 'Cartão'];
 
-// AAAA-MM-DD no horário local. O toISOString usa UTC e pode mudar o dia
 function formatar(d) {
   const mes = String(d.getMonth() + 1).padStart(2, '0');
   const dia = String(d.getDate()).padStart(2, '0');
   return `${d.getFullYear()}-${mes}-${dia}`;
 }
 
-// volta pro dia 1 antes de somar para não estourar o mês. 31/01 vira 28/02 e 29/02/2028 vira 28/02/2029
 function somarPeriodo(inicio, periodo) {
   const fim = new Date(inicio);
   const dia = fim.getDate();
@@ -23,7 +21,6 @@ function somarPeriodo(inicio, periodo) {
   return fim;
 }
 
-// quem assina sem estar logado cai nesse usuário. Busca pelo e-mail porque o id 1 pode ser de gente real
 function usuarioDeTeste() {
   const email = 'teste@folhetim.com';
   const existente = db.prepare('SELECT id FROM usuarios WHERE email = ?').get(email);
@@ -48,7 +45,7 @@ router.post('/', (req, res) => {
     donoId = usuarioDeTeste();
   } else {
     const dono = db.prepare('SELECT id FROM usuarios WHERE id = ?').get(usuario_id);
-    // o front usa esse código para mandar a pessoa de volta pro login
+
     if (!dono) {
       return res.status(400).json({ erro: 'Conta não encontrada. Entre novamente.', codigo: 'USUARIO_INVALIDO' });
     }
