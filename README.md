@@ -1,6 +1,6 @@
 # Folhetim
 
-Plataforma de streaming de novelas - Projeto de avaliação da matéria Interação Humano Computador, etapa 2.
+Plataforma de streaming de novelas - Projeto de avaliação da matéria Interação Humano Computador, etapa 3.
 
 **Autores:** Mateus Vinicius F. Cambiaghi e Mariana Ferreira de Sousa Almeida
 **Docente:** Vinicius Miranda Aires
@@ -48,11 +48,7 @@ Plataforma de streaming de novelas - Projeto de avaliação da matéria Interaç
    # Depois:
    fnm use 22
    ```
-<<<<<<< HEAD
 4. Instale as dependências (Express e better-sqlite3):
-=======
-4. Instale as dependências, utilizar Express e better-sqlite3:
->>>>>>> 0e6544a7866c209a7ed66e2fba71322534aefcc1
    ```bash
    npm install
    ```
@@ -77,24 +73,13 @@ Depois apague a pasta `node_modules` e rode `npm install` de novo.
 
 Como o banco é criado automaticamente na primeira execução. Caso você tenha alterado o `schema.sql` ou o `seed.sql`, apague o arquivo `banco/folhetim.db` e rode `npm start` de novo.
 
-## Mudanças segunda etapa
+## Mudanças terceira etapa
 
-Implementada tela de cadastro e perfil do usuário - Ícone do usuário com inicial, e sem conta conectada leva ao login e cadastro caso não houver.
+Hospedagem do site através da plataforma Suga, para que o site funcione online, sem precisar rodar localmente. Para acessar o site, segue o link: https://zhrev3ywqgfa-production-apoz3m5w.us-central1.suga.run/
 
-Foi feita a integração com o SQLite, seguindo o fluxo da Tela - Fetch -> Rota - Express -> better-sqlite3 -> folhetim.db.
+Cadastramento funcionando normalmente com o Banco de Dados. Acessando pelo computador e pelo celular.
 
-O conexao.js abre o folhetim.db para ativar as chaves estrangeiras e criar as tabelas com schema, caso a tabela "novelas" for = null é inserido os dados do seed como placeholder.
-
-Update persistência de dados após primeiro cadastro do usuário, todo cadastro feito pelo usuário é salvo em banco/folhetim.db e continua pós reinicialização.
-
-Cadastro por usuário -> Tabela "usuários" -> Rota - POST /api/usuarios/cadastro.
-
-Confirmar assinatura por usuário -> Tabela "assinaturas" -> Rota  - POST /api/assinaturas
-
-O schema.sql usa CREATE TABLE IF NOT EXISTS e o seed.sql só roda com o banco vazio, reiniciar nao apaga nem duplica cadastro.
-Dados só somem após arquivo banco/folhetim.db for apagado.
-
-O navegador irá guardar apenas id e nome do usuário, o cadastro é gravado no banco, e se recriado, é solicitado pelo navegador novo login.
+Design primeiramente definido e focado para mobile, futura melhoria é tornar responsiva para outras telas.
 
 
 ## Conferir integração banco e cadastros salvos
