@@ -1,6 +1,6 @@
 # Folhetim
 
-Plataforma de streaming de novelas (Projeto avaliativo de Interação Humano Computador, etapa 2).
+Plataforma de streaming de novelas - Projeto de avaliação da matéria Interação Humano Computador, etapa 2.
 
 **Autores:** Mateus Vinicius F. Cambiaghi e Mariana Ferreira de Sousa Almeida
 **Docente:** Vinicius Miranda Aires
@@ -48,7 +48,11 @@ Plataforma de streaming de novelas (Projeto avaliativo de Interação Humano Com
    # Depois:
    fnm use 22
    ```
+<<<<<<< HEAD
 4. Instale as dependências (Express e better-sqlite3):
+=======
+4. Instale as dependências, utilizar Express e better-sqlite3:
+>>>>>>> 0e6544a7866c209a7ed66e2fba71322534aefcc1
    ```bash
    npm install
    ```
